@@ -20,7 +20,7 @@ MAPBOX_MAX_UNKNOWN = 0.3
 TOMTOM_MIN_CONFIDENCE = 0.7  
 MIN_CHANGE = 0.10            
 PAUSE = 0.3                  
-def test_route(route, mapbox_token, tomtom_key, ctx):
+def test_route(route, mapbox_token, tomtom_key, ctx, signal_delay_exclusion_reason=None):
     row = {**ctx, "route_name": route["name"]}
     try:
         m = mapbox_api.get_route(route, mapbox_token)
@@ -35,7 +35,11 @@ def test_route(route, mapbox_token, tomtom_key, ctx):
     except RuntimeError as e:
         row["mapbox_error"] = str(e)[:200]
     try:
-        t = tomtom_api.route(route, tomtom_key)
+        t = tomtom_api.route(
+            route,
+            tomtom_key,
+            signal_delay_exclusion_reason=signal_delay_exclusion_reason,
+        )
         row.update({
             "tomtom_distance_km": t["distance_km"],
             "tomtom_live_min": t["live_min"],
@@ -43,6 +47,7 @@ def test_route(route, mapbox_token, tomtom_key, ctx):
             "tomtom_no_traffic_min": t["no_traffic_min"],
             "tomtom_delay_min": t["delay_min"],
             "tomtom_jam_sections": t["jam_sections"],
+            "tomtom_signal_delay_estimate": t["signal_delay_estimate"],
             "tomtom_error": "",
         })
     except RuntimeError as e:
@@ -64,9 +69,30 @@ def run_test():
     mapbox_token = mapbox_api.get_token()
     tomtom_key = tomtom_api.get_key()
     ctx = context.get_run_context()
+<<<<<<< HEAD
+    routes = config.ROUTES + config.CANDIDATE_ROUTES
+    try:
+        incidents = tomtom_api.area_incidents(config.AREA_BOX, tomtom_key)
+    except RuntimeError as e:
+        incidents = []
+        exclusion_reason = "incident_check_unavailable"
+        print(f"Warning: signal-delay estimate excluded because incident check failed: {e}")
+    else:
+        exclusion_reason = None
+        if incidents:
+            exclusion_reason = "current_tomtom_incident_in_area"
+        if any(i["type"] == "Rain" for i in incidents):
+            exclusion_reason = "current_tomtom_rain_or_incident_in_area"
+    route_rows = [
+        test_route(r, mapbox_token, tomtom_key, ctx, exclusion_reason)
+        for r in routes
+    ]
+    point_rows = [test_point(p, tomtom_key, ctx) for p in config.CANDIDATE_POINTS]
+=======
     routes = config.ROUTES
     route_rows = [test_route(r, mapbox_token, tomtom_key, ctx) for r in routes]
     point_rows = [test_point(p, tomtom_key, ctx) for p in config.LOCATIONS]
+>>>>>>> 6b1635b5a9b3a5fb25b8a031d1e3cb238d4e4c7f
     storage.save("coverage_routes", route_rows)
     storage.save("coverage_points", point_rows)
     saved_routes = mongodb_storage.save("coverage_routes", route_rows)

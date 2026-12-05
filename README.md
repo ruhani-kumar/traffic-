@@ -50,8 +50,22 @@ close to a 15-minute run, so remove near-duplicate runs during analysis.
 Repository secrets (**Settings > Secrets and variables > Actions**): `TOMTOM_KEY`, `MONGODB_URI`,
 `MONGODB_DATABASE`.
 
+<<<<<<< HEAD
+`check_coverage.py` stores Mapbox and TomTom route observations plus TomTom point-flow
+observations. Each TomTom route document also contains `tomtom_signal_delay_estimate`, an inferred
+aggregate signal-and-queue delay (seconds, minutes, and seconds per kilometre) based on
+`trafficDelayInSeconds` versus empty-road travel time. The estimate includes its method and
+eligibility metadata. Its estimate values are left unset when the area has a current TomTom
+incident or rain event, because those periods are excluded from the signal baseline. This is not a live
+traffic-signal status and should be validated with field observations.
+`check_incidents.py` stores both individual incidents and an incident-run record,
+including runs where TomTom reports zero incidents. The existing `traffic_snapshot.py` command
+also writes primary Mapbox snapshots, but it is not needed in the hourly job because
+`check_coverage.py` already includes those routes.
+=======
 If a run cannot save to MongoDB, or every route fails, the run shows as failed and its CSV files are
 kept as a downloadable artifact on that run's page.
+>>>>>>> 6b1635b5a9b3a5fb25b8a031d1e3cb238d4e4c7f
 
 ## Comparison and checking tools
 
@@ -59,10 +73,55 @@ These are run by hand and are not part of the automatic job.
 
 | Command | What it does |
 |---|---|
+<<<<<<< HEAD
+| `coverage_route_snapshots` | Mapbox/TomTom measurements for primary and candidate routes (MongoDB time-series collection using `observed_at`, created automatically if missing) |
+| `point_snapshots` | TomTom speed, free-flow speed, confidence, and road matching |
+| `incident_snapshots` | Individual incident records |
+| `incident_runs` | One record per collection run, including `incident_count = 0` |
+| `route_snapshots` | Primary Mapbox snapshots from the optional `traffic_snapshot.py` command |
+
+Every document contains the original `run_time_ist` and a timezone-aware `observed_at` field.
+Ordinary collections receive indexes on time and route/point names so historical queries remain practical.
+Time-series collections use their configured time field and do not receive regular-collection
+indexes; route snapshots are automatically created as a time-series collection when missing.
+
+## Scheduling with GitHub Actions
+
+The repository includes `.github/workflows/log_traffic.yml`. It runs hourly and can also be
+started manually from the **Actions** tab. GitHub-hosted runners run in UTC; the configured
+`30 * * * *` schedule corresponds to approximately every hour at minute `00` in India Standard
+Time. GitHub may delay scheduled jobs by a few minutes.
+
+Add these repository secrets under **Settings → Secrets and variables → Actions → New repository
+secret**:
+
+| Secret | Value |
+|---|---|
+| `MAPBOX_TOKEN` | Your Mapbox access token |
+| `TOMTOM_KEY` | Your TomTom API key |
+| `MONGODB_URI` | Your MongoDB Atlas connection string |
+| `MONGODB_DATABASE` | `jadavpur_traffic` |
+
+The workflow runs `check_coverage.py` and `check_incidents.py`, so it stores route, point-flow, and
+incident data in Atlas. It no longer commits generated CSV files back to GitHub; Atlas is the
+historical store and the CSV files remain a local backup when running locally.
+
+## Scheduling on Windows
+
+Use Windows Task Scheduler to run the commands hourly. The simplest approach is to create one
+task for each command, set the trigger to repeat every 1 hour for the duration of the study, and
+set the action's working directory to this project folder. Use the same Python interpreter where
+`pymongo` was installed.
+
+After seven days, the dataset will contain approximately 168 hourly collection runs for each
+scheduled command. If one run fails, the next run remains independent and can continue collecting
+data.
+=======
 | `python check_coverage.py` | Compares Mapbox and TomTom on the final routes; saves to `coverage_route_snapshots` and `point_snapshots` |
 | `python check_coverage.py --summary` | Gives a verdict per road from all saved test runs |
 | `python check_routes.py` | Draws routes, points and incidents on `maps/routes_map.html` |
 | `python check_incidents.py` | Lists current incidents; saves to `incident_snapshots` and `incident_runs` |
+>>>>>>> 6b1635b5a9b3a5fb25b8a031d1e3cb238d4e4c7f
 
 ## Historical analysis
 
