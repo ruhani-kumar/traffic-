@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from pymongo import MongoClient
 from pymongo.collection import Collection
+from pymongo.errors import CollectionInvalid, PyMongoError
 
 import config
 
@@ -27,39 +28,74 @@ def _collection(kind: str) -> Collection:
         )
 
     database_name = os.environ.get("MONGODB_DATABASE", "jadavpur_traffic")
-    client = MongoClient(uri, serverSelectionTimeoutMS=config.REQUEST_TIMEOUT * 1000)
     collection_name = COLLECTIONS.get(kind)
     if collection_name is None:
-        client.close()
         raise ValueError(f"Unsupported MongoDB collection kind: {kind}")
 
-    collection = client[database_name][collection_name]
-    collection.create_index("observed_at")
-    if kind in {"routes", "coverage_routes"}:
-        collection.create_index([("route_name", 1), ("observed_at", -1)])
-    elif kind == "coverage_points":
-        collection.create_index([("point_name", 1), ("observed_at", -1)])
-    elif kind == "locations":
-        collection.create_index([("location", 1), ("observed_at", -1)])
-    elif kind == "raw_responses":
-        collection.create_index([("api", 1), ("name", 1), ("observed_at", -1)])
-    return collection
+    client = MongoClient(uri, serverSelectionTimeoutMS=config.REQUEST_TIMEOUT * 1000)
+    database = client[database_name]
+    try:
+        collection_info = next(
+            database.list_collections(filter={"name": collection_name}),
+            None,
+        )
+        if collection_info is None and kind == "coverage_routes":
+            try:
+                database.create_collection(
+                    collection_name,
+                    timeseries={"timeField": "observed_at"},
+                )
+            except CollectionInvalid:
+                # Another collector may have created it after list_collections.
+                pass
+            collection_info = next(
+                database.list_collections(filter={"name": collection_name}),
+                None,
+            )
+
+        timeseries = (collection_info or {}).get("options", {}).get("timeseries")
+        if kind == "coverage_routes" and not timeseries:
+            raise RuntimeError(
+                f"MongoDB collection {collection_name!r} must be a time-series "
+                "collection."
+            )
+
+        collection = database[collection_name]
+        if not timeseries:
+            collection.create_index("observed_at")
+            if kind in {"routes", "coverage_routes"}:
+                collection.create_index([("route_name", 1), ("observed_at", -1)])
+            elif kind == "coverage_points":
+                collection.create_index([("point_name", 1), ("observed_at", -1)])
+            elif kind == "locations":
+                collection.create_index([("location", 1), ("observed_at", -1)])
+            elif kind == "raw_responses":
+                collection.create_index([("api", 1), ("name", 1), ("observed_at", -1)])
+        return collection
+    except (PyMongoError, RuntimeError):
+        client.close()
+        raise
 
 
 def save(kind: str, rows: list[dict]) -> int:
     if not rows:
         return 0
 
-    documents = []
-    for row in rows:
-        document = dict(row)
-        document["observed_at"] = datetime.strptime(
-            row["run_time_ist"], "%Y-%m-%d %H:%M:%S"
-        ).replace(tzinfo=ZoneInfo(config.TIMEZONE))
-        documents.append(document)
-
     collection = _collection(kind)
     try:
+        time_field = (
+            collection.options().get("timeseries", {}).get("timeField", "observed_at")
+        )
+        documents = []
+        for row in rows:
+            document = dict(row)
+            observed_at = datetime.strptime(
+                row["run_time_ist"], "%Y-%m-%d %H:%M:%S"
+            ).replace(tzinfo=ZoneInfo(config.TIMEZONE))
+            document["observed_at"] = observed_at
+            document[time_field] = observed_at
+            documents.append(document)
+
         result = collection.insert_many(documents)
         return len(result.inserted_ids)
     finally:

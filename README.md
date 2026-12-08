@@ -50,6 +50,17 @@ close to a 15-minute run, so remove near-duplicate runs during analysis.
 Repository secrets (**Settings > Secrets and variables > Actions**): `TOMTOM_KEY`, `MONGODB_URI`,
 `MONGODB_DATABASE`.
 
+`check_coverage.py` stores Mapbox and TomTom route observations plus TomTom point-flow
+observations. Each TomTom route document also contains `tomtom_signal_delay_estimate`, an inferred
+aggregate signal-and-queue delay (seconds, minutes, and seconds per kilometre) based on
+`trafficDelayInSeconds` versus empty-road travel time. The estimate includes its method and
+eligibility metadata. Its estimate values are left unset when the area has a current TomTom
+incident or rain event, because those periods are excluded from the signal baseline. This is not a live
+traffic-signal status and should be validated with field observations.
+`check_incidents.py` stores both individual incidents and an incident-run record,
+including runs where TomTom reports zero incidents. The existing `traffic_snapshot.py` command
+also writes primary Mapbox snapshots, but it is not needed in the hourly job because
+`check_coverage.py` already includes those routes.
 If a run cannot save to MongoDB, or every route fails, the run shows as failed and its CSV files are
 kept as a downloadable artifact on that run's page.
 
@@ -63,6 +74,10 @@ These are run by hand and are not part of the automatic job.
 | `python check_coverage.py --summary` | Gives a verdict per road from all saved test runs |
 | `python check_routes.py` | Draws routes, points and incidents on `maps/routes_map.html` |
 | `python check_incidents.py` | Lists current incidents; saves to `incident_snapshots` and `incident_runs` |
+
+The comparison tools write route and point observations to CSV and MongoDB. MongoDB time-series
+collections use their configured time field and do not receive regular-collection indexes.
+`coverage_route_snapshots` is created as a time-series collection using `observed_at` when missing.
 
 ## Historical analysis
 
