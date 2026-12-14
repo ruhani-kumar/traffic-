@@ -33,7 +33,7 @@ def _get_json(url, params):
             "response_kb": round(len(res.content) / 1024, 2)}
     return data, size
 
-def route(route, key, with_shape=False, with_raw=False):
+def route(route, key, with_shape=False, with_raw=False, signal_delay_exclusion_reason=None):
     points = [route["start"]] + ([route["via"]] if route.get("via") else []) + [route["end"]]
     coords = ":".join(f"{p['lat']},{p['lon']}" for p in points)
 
@@ -62,6 +62,9 @@ def route(route, key, with_shape=False, with_raw=False):
         "no_traffic_min": minutes("noTrafficTravelTimeInSeconds"),
         "delay_min": round(s.get("trafficDelayInSeconds", 0) / 60, 2),
         "jam_sections": len(jams),
+        "signal_delay_estimate": _signal_delay_estimate(
+            s, s["lengthInMeters"] / 1000, signal_delay_exclusion_reason
+        ),
         **size,
     }
     if with_raw:
@@ -100,6 +103,42 @@ INCIDENT_TYPES = {
     11: "Flooding", 14: "Broken-down vehicle",
 }
 DELAY_SIZES = {0: "Unknown", 1: "Minor", 2: "Moderate", 3: "Major", 4: "Undefined"}
+
+def _signal_delay_estimate(summary, distance_km, exclusion_reason=None):
+    """Return an inferred signal/queue delay with enough context to audit it."""
+    live_s = summary.get("travelTimeInSeconds")
+    empty_road_s = summary.get("noTrafficTravelTimeInSeconds")
+    historic_s = summary.get("historicTrafficTravelTimeInSeconds")
+
+    estimate = {
+        "eligible": not exclusion_reason,
+        "exclusion_reason": exclusion_reason,
+        "method": "trafficDelayInSeconds_vs_noTrafficTravelTimeInSeconds",
+        "delay_seconds": None,
+        "delay_minutes": None,
+        "delay_per_km_seconds": None,
+        "live_minus_historic_seconds": (
+            round(live_s - historic_s, 2)
+            if live_s is not None and historic_s is not None
+            else None
+        ),
+    }
+    if exclusion_reason or distance_km <= 0:
+        return estimate
+
+    reported_delay_s = summary.get("trafficDelayInSeconds")
+    if reported_delay_s is None and live_s is not None and empty_road_s is not None:
+        reported_delay_s = live_s - empty_road_s
+    if reported_delay_s is None:
+        return estimate
+
+    delay_s = max(0, round(reported_delay_s, 2))
+    estimate.update({
+        "delay_seconds": delay_s,
+        "delay_minutes": round(delay_s / 60, 2),
+        "delay_per_km_seconds": round(delay_s / distance_km, 2),
+    })
+    return estimate
 
 def area_incidents(box, key):
     return area_incidents_full(box, key)[0]
