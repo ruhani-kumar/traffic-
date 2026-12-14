@@ -78,6 +78,21 @@ db.route_snapshots.find({
 }).sort({ observed_at: 1 })
 ```
 
+## Data report
+
+`python data_report.py` reads MongoDB and writes `reports/data_report.md` (data volume, response times,
+free limit use, JSON structure, field list and completeness) and `reports/field_list.csv`. It makes no
+TomTom requests and changes nothing in MongoDB, and can be rerun at any time. Add
+`--start 2026-11-03 --end 2026-11-24` to report on a chosen period only.
+
+## Views for MongoDB Charts
+
+`python chart_views.py` creates three read-only views in MongoDB: `routes_clean`, `points_clean` and
+`incidents_clean`. They keep successful requests only, one run per 15-minute slot, and add `date_ist`,
+`time_ist`, `hour_ist`, `weekday`, `weekday_num` (1 = Monday), `holiday_name`, `day_type` (Working day,
+Weekend or Holiday) and `complete_period`. Views store no data. Rerun the script after changing
+`FESTIVAL_DAYS` or the complete period in `config.py`.
+
 ## GitHub checks
 
 `.github/workflows/ci.yml` runs on every push and pull request. It installs the dependencies,

@@ -82,6 +82,18 @@ def save_incident_run(ctx: dict, incidents: list[dict]) -> None:
         collection.database.client.close()
 
 
+def flow_shapes_kept() -> dict:
+    collection = _collection("raw_responses")
+    try:
+        cursor = collection.find(
+            {"api": "flow", "response.flowSegmentData.coordinates": {"$exists": True}},
+            {"name": 1},
+        )
+        return {doc["name"]: doc["_id"] for doc in cursor}
+    finally:
+        collection.database.client.close()
+
+
 def has_rows_starting(kind: str, time_prefix: str) -> bool:
     # True if a document's run_time_ist starts with time_prefix,
     # e.g. "2026-11-02 18" = "anything saved during 6 pm on 2 Nov?"
