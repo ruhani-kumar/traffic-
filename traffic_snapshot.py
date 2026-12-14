@@ -177,6 +177,20 @@ def collect_incidents(key, ctx, raw_docs):
         return summary, [{**ctx, **{k: v for k, v in i.items() if k != "shape"}} for i in incidents]
     return summary, []
 
+def drop_repeated_flow_shapes(raw_docs):
+    try:
+        kept = mongodb_storage.flow_shapes_kept()
+    except (PyMongoError, RuntimeError):
+        return
+    for doc in raw_docs:
+        if doc["api"] != "flow" or doc["name"] not in kept:
+            continue
+        flow = doc["response"].get("flowSegmentData", {})
+        if "coordinates" in flow:
+            del flow["coordinates"]
+            doc["shape_removed"] = True
+            doc["shape_kept_in"] = kept[doc["name"]]
+
 def _s(value):
     return "-" if value is None else str(value)
 
@@ -233,6 +247,8 @@ def main():
     storage.save("locations", location_rows)
     storage.save("incident_summary", [summary])
     storage.save("incidents", incident_rows)
+
+    drop_repeated_flow_shapes(raw_docs)
 
     saved = [save_to_mongodb("routes", route_rows),
              save_to_mongodb("locations", location_rows),

@@ -1,0 +1,157 @@
+﻿source,where,field,type,filled_pct,example,meaning,need
+TomTom reply,Routing,formatVersion,text,100.0,0.0.12,Version of the reply format,Not needed
+TomTom reply,Routing,routes[].summary.lengthInMeters,number,100.0,2167,Length in metres,Using now
+TomTom reply,Routing,routes[].summary.travelTimeInSeconds,number,100.0,283,Trip time with live traffic,Using now
+TomTom reply,Routing,routes[].summary.trafficDelayInSeconds,number,100.0,0,Delay caused by current traffic,Might use
+TomTom reply,Routing,routes[].summary.trafficLengthInMeters,number,100.0,0,Length of road affected by traffic,Might use
+TomTom reply,Routing,routes[].summary.departureTime,text,100.0,2026-11-02T20:51:58+05:30,Departure time used for the calculation,Not needed
+TomTom reply,Routing,routes[].summary.arrivalTime,text,100.0,2026-11-02T20:56:41+05:30,Arrival time from the calculation,Not needed
+TomTom reply,Routing,routes[].summary.noTrafficTravelTimeInSeconds,number,100.0,258,Trip time on an empty road,Using now
+TomTom reply,Routing,routes[].summary.historicTrafficTravelTimeInSeconds,number,100.0,283,Usual trip time for this time of week,Using now
+TomTom reply,Routing,routes[].summary.liveTrafficIncidentsTravelTimeInSeconds,number,100.0,283,Trip time counting live incidents only,Might use
+TomTom reply,Routing,routes[].legs[].summary.lengthInMeters,number,100.0,1168,"Length in metres, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.travelTimeInSeconds,number,100.0,156,"Trip time with live traffic, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.trafficDelayInSeconds,number,100.0,0,"Delay caused by current traffic, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.trafficLengthInMeters,number,100.0,0,"Length of road affected by traffic, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.departureTime,text,100.0,2026-11-02T20:51:58+05:30,"Departure time used for the calculation, for one part of the route",Not needed
+TomTom reply,Routing,routes[].legs[].summary.arrivalTime,text,100.0,2026-11-02T20:54:34+05:30,"Arrival time from the calculation, for one part of the route",Not needed
+TomTom reply,Routing,routes[].legs[].summary.noTrafficTravelTimeInSeconds,number,100.0,145,"Trip time on an empty road, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.historicTrafficTravelTimeInSeconds,number,100.0,158,"Usual trip time for this time of week, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.liveTrafficIncidentsTravelTimeInSeconds,number,100.0,156,"Trip time counting live incidents only, for one part of the route",Might use
+TomTom reply,Routing,routes[].legs[].summary.originalWaypointIndexAtEndOfLeg,number,100.0,0,Which route point this part ends at,Might use
+TomTom reply,Routing,routes[].legs[].points[].latitude,number,100.0,22.49398,Route shape: latitude,Not needed
+TomTom reply,Routing,routes[].legs[].points[].longitude,number,100.0,88.39755,Route shape: longitude,Not needed
+TomTom reply,Routing,routes[].sections[].startPointIndex,number,3.0,0,Where a slow stretch starts on the route shape,Might use
+TomTom reply,Routing,routes[].sections[].endPointIndex,number,3.0,2,Where a slow stretch ends on the route shape,Might use
+TomTom reply,Routing,routes[].sections[].sectionType,text,3.0,TRAFFIC,Kind of section; used to count jams,Using now
+TomTom reply,Routing,routes[].sections[].simpleCategory,text,3.0,JAM,"Kind of problem: jam, road work, closure or other",Might use
+TomTom reply,Routing,routes[].sections[].effectiveSpeedInKmh,number,3.0,6,Average speed through the slow stretch,Might use
+TomTom reply,Routing,routes[].sections[].delayInSeconds,number,3.0,49,Delay caused by the slow stretch,Might use
+TomTom reply,Routing,routes[].sections[].magnitudeOfDelay,number,3.0,1,"Severity, from 0 (unknown) to 4 (closure)",Might use
+TomTom reply,Routing,routes[].sections[].tec.causes[].mainCauseCode,number,3.0,1,Standard code for the main cause,Might use
+TomTom reply,Routing,routes[].sections[].tec.effectCode,number,3.0,5,Standard code for the effect on traffic,Not needed
+TomTom reply,Routing,routes[].sections[].eventId,text,3.0,TTL79646601524018000,ID of the traffic event behind the slow stretch,Might use
+TomTom reply,Traffic Flow,flowSegmentData.frc,text,100.0,FRC2,"Road class, FRC0 (motorway) to FRC6 (local road)",Using now
+TomTom reply,Traffic Flow,flowSegmentData.currentSpeed,number,100.0,16,Current average speed in km/h,Using now
+TomTom reply,Traffic Flow,flowSegmentData.freeFlowSpeed,number,100.0,24,Speed on an empty road in km/h,Using now
+TomTom reply,Traffic Flow,flowSegmentData.currentTravelTime,number,100.0,2021,"Current time to cross this road segment, in seconds",Using now
+TomTom reply,Traffic Flow,flowSegmentData.freeFlowTravelTime,number,100.0,1347,"Empty-road time to cross this segment, in seconds",Using now
+TomTom reply,Traffic Flow,flowSegmentData.confidence,number,100.0,1,"Data quality, from 0 to 1; higher is more reliable",Using now
+TomTom reply,Traffic Flow,flowSegmentData.roadClosure,true/false,100.0,False,Whether the road is closed,Using now
+TomTom reply,Traffic Flow,flowSegmentData.coordinates.coordinate[].latitude,number,100.0,22.54330292618789,Road shape: latitude; used for snapped distance,Using now
+TomTom reply,Traffic Flow,flowSegmentData.coordinates.coordinate[].longitude,number,100.0,88.36616052043769,Road shape: longitude; used for snapped distance,Using now
+TomTom reply,Traffic Flow,flowSegmentData.@version,text,100.0,4,TomTom software version,Not needed
+TomTom reply,Incident Details,incidents[].type,text,100.0,Feature,Always 'Feature',Not needed
+TomTom reply,Incident Details,incidents[].properties.id,text,100.0,TTI-6f0c0236-0df8-47f7-88da-3ff9541c63b0-TTR7964948685601500,Incident ID,Using now
+TomTom reply,Incident Details,incidents[].properties.iconCategory,number,100.0,8,"Incident type, such as jam, accident or closure",Using now
+TomTom reply,Incident Details,incidents[].properties.magnitudeOfDelay,number,100.0,4,Severity of the delay,Using now
+TomTom reply,Incident Details,incidents[].properties.startTime,text,100.0,2026-10-26T13:12:00Z,When it started,Using now
+TomTom reply,Incident Details,incidents[].properties.endTime,text,45.1,2026-11-02T15:40:45Z,When it is expected to end,Using now
+TomTom reply,Incident Details,incidents[].properties.from,text,100.0,Aurobindo Nagar Road,Where it starts,Using now
+TomTom reply,Incident Details,incidents[].properties.to,text,100.0,Mina Para Road,Where it ends,Using now
+TomTom reply,Incident Details,incidents[].properties.length,number,100.0,90.9775,Length in metres,Using now
+TomTom reply,Incident Details,incidents[].properties.delay,number,45.1,55,Delay in seconds,Using now
+TomTom reply,Incident Details,incidents[].properties.probabilityOfOccurrence,text,100.0,probable,"How likely it is: certain, probable, risk_of or improbable",Using now
+TomTom reply,Incident Details,incidents[].properties.lastReportTime,always blank,0.0,,When it was last reported; empty in our data so far,Not needed
+TomTom reply,Incident Details,incidents[].properties.events[].description,text,100.0,Closed,Short description,Using now
+TomTom reply,Incident Details,incidents[].geometry.type,text,100.0,LineString,Point or LineString,Using now
+TomTom reply,Incident Details,incidents[].geometry.coordinates[][],number,100.0,88.3601134802,"Location, when the incident is a stretch of road",Using now
+TomTom reply,Incident Details,incidents[].properties.roadNumbers[],text,13.5,SH1,Road numbers,Using now
+Our saved rows,route_snapshots,run_time_ist,text,100.0,2026-11-02 20:51:55,"Time of the run, India time",Using now
+Our saved rows,route_snapshots,weekday,text,100.0,Monday,Day of the week,Using now
+Our saved rows,route_snapshots,is_weekend,true/false,100.0,False,Saturday or Sunday,Using now
+Our saved rows,route_snapshots,is_holiday,true/false,100.0,False,Holiday label at collection time; recheck against the final list,Might use
+Our saved rows,route_snapshots,holiday_name,text,16.3,Diwali; Kali Puja,Holiday name at collection time,Might use
+Our saved rows,route_snapshots,rain_mm,number,88.6,0.0,Rain from Open-Meteo,Using now
+Our saved rows,route_snapshots,temp_c,number,88.6,27.3,Temperature from Open-Meteo,Using now
+Our saved rows,route_snapshots,weather,text,88.6,Overcast,Weather description from Open-Meteo,Using now
+Our saved rows,route_snapshots,source,text,100.0,tomtom,Traffic data source,Not needed
+Our saved rows,route_snapshots,route_name,text,100.0,RSC_Mullick_8B_to_Baghajatin,Route name,Using now
+Our saved rows,route_snapshots,road,text,100.0,Raja S.C. Mullick Road,Road name,Using now
+Our saved rows,route_snapshots,direction,text,100.0,southbound,Direction of travel,Using now
+Our saved rows,route_snapshots,distance_km,number,100.0,1.45,Route length,Using now
+Our saved rows,route_snapshots,live_min,number,100.0,5.98,Trip time with live traffic,Using now
+Our saved rows,route_snapshots,usual_min,number,100.0,5.12,Usual trip time for this time of week,Using now
+Our saved rows,route_snapshots,no_traffic_min,number,100.0,4.32,Trip time on an empty road,Using now
+Our saved rows,route_snapshots,delay_vs_usual_min,number,100.0,0.86,Live minus usual time,Using now
+Our saved rows,route_snapshots,ratio_vs_usual,number,100.0,1.168,Live divided by usual time,Using now
+Our saved rows,route_snapshots,ratio_vs_empty,number,100.0,1.384,Live divided by empty-road time,Using now
+Our saved rows,route_snapshots,avg_speed_kmh,number,100.0,14.5,Average speed along the route,Using now
+Our saved rows,route_snapshots,jam_sections,number,100.0,1,Number of slow stretches,Using now
+Our saved rows,route_snapshots,route_changed,true/false,100.0,False,Route length moved over 5% from normal,Using now
+Our saved rows,route_snapshots,response_ms,number,100.0,71,How long the reply took,Using now
+Our saved rows,route_snapshots,response_kb,number,100.0,4.05,Unpacked reply size,Using now
+Our saved rows,route_snapshots,status,text,100.0,ok,ok or error,Using now
+Our saved rows,route_snapshots,error_msg,text,0.0,,Error message; blank when the request worked,Using now
+Our saved rows,route_snapshots,observed_at,date,100.0,2026-11-02 15:21:55,"Time of the run, as a database date",Using now
+Our saved rows,location_snapshots,run_time_ist,text,100.0,2026-11-02 20:51:55,"Time of the run, India time",Using now
+Our saved rows,location_snapshots,weekday,text,100.0,Monday,Day of the week,Using now
+Our saved rows,location_snapshots,is_weekend,true/false,100.0,False,Saturday or Sunday,Using now
+Our saved rows,location_snapshots,is_holiday,true/false,100.0,False,Holiday label at collection time; recheck against the final list,Might use
+Our saved rows,location_snapshots,holiday_name,text,13.6,Diwali; Kali Puja,Holiday name at collection time,Might use
+Our saved rows,location_snapshots,rain_mm,number,87.4,0.0,Rain from Open-Meteo,Using now
+Our saved rows,location_snapshots,temp_c,number,87.4,27.3,Temperature from Open-Meteo,Using now
+Our saved rows,location_snapshots,weather,text,87.4,Overcast,Weather description from Open-Meteo,Using now
+Our saved rows,location_snapshots,source,text,100.0,tomtom,Traffic data source,Not needed
+Our saved rows,location_snapshots,location,text,100.0,RSC_Mullick_Jadavpur,Point name,Using now
+Our saved rows,location_snapshots,current_speed_kmh,number,100.0,20,Current speed,Using now
+Our saved rows,location_snapshots,free_flow_speed_kmh,number,100.0,24,Speed on an empty road,Using now
+Our saved rows,location_snapshots,speed_ratio,number,100.0,0.833,Current divided by empty-road speed,Using now
+Our saved rows,location_snapshots,current_travel_s,number,100.0,1510,Current time to cross the segment,Using now
+Our saved rows,location_snapshots,free_flow_travel_s,number,100.0,1258,Empty-road time to cross the segment,Using now
+Our saved rows,location_snapshots,confidence,number,100.0,1,"Data quality, from 0 to 1",Using now
+Our saved rows,location_snapshots,road_class,text,100.0,FRC2,Road class,Using now
+Our saved rows,location_snapshots,road_closed,true/false,100.0,False,Whether the road is closed,Using now
+Our saved rows,location_snapshots,snapped_m,number,100.0,2,Distance from our point to TomTom's road,Using now
+Our saved rows,location_snapshots,response_ms,number,100.0,80,How long the reply took,Using now
+Our saved rows,location_snapshots,response_kb,number,100.0,31.14,Unpacked reply size,Using now
+Our saved rows,location_snapshots,status,text,100.0,ok,ok or error,Using now
+Our saved rows,location_snapshots,error_msg,text,0.0,,Error message; blank when the request worked,Using now
+Our saved rows,location_snapshots,observed_at,date,100.0,2026-11-02 15:21:55,"Time of the run, as a database date",Using now
+Our saved rows,incident_summaries,run_time_ist,text,100.0,2026-11-02 20:51:55,"Time of the run, India time",Using now
+Our saved rows,incident_summaries,weekday,text,100.0,Monday,Day of the week,Using now
+Our saved rows,incident_summaries,is_weekend,true/false,100.0,False,Saturday or Sunday,Using now
+Our saved rows,incident_summaries,is_holiday,true/false,100.0,False,Holiday label at collection time; recheck against the final list,Might use
+Our saved rows,incident_summaries,holiday_name,text,15.9,Diwali; Kali Puja,Holiday name at collection time,Might use
+Our saved rows,incident_summaries,rain_mm,number,88.5,0.0,Rain from Open-Meteo,Using now
+Our saved rows,incident_summaries,temp_c,number,88.5,27.3,Temperature from Open-Meteo,Using now
+Our saved rows,incident_summaries,weather,text,88.5,Overcast,Weather description from Open-Meteo,Using now
+Our saved rows,incident_summaries,source,text,100.0,tomtom,Traffic data source,Not needed
+Our saved rows,incident_summaries,incidents_total,number,100.0,19,All incidents in the area,Using now
+Our saved rows,incident_summaries,jams,number,100.0,2,Number of jams,Using now
+Our saved rows,incident_summaries,major_jams,number,100.0,0,Number of major jams,Using now
+Our saved rows,incident_summaries,road_closures,number,100.0,17,Road and lane closures,Using now
+Our saved rows,incident_summaries,accidents,number,100.0,0,Number of accidents,Using now
+Our saved rows,incident_summaries,road_works,number,100.0,0,Number of road works,Using now
+Our saved rows,incident_summaries,other,number,100.0,0,Other incidents,Might use
+Our saved rows,incident_summaries,total_delay_min,number,100.0,3.9,Total reported delay,Using now
+Our saved rows,incident_summaries,full_list_saved,true/false,100.0,True,Whether this run saved the full list,Using now
+Our saved rows,incident_summaries,response_ms,number,100.0,56,How long the reply took,Using now
+Our saved rows,incident_summaries,response_kb,number,100.0,11.98,Unpacked reply size,Using now
+Our saved rows,incident_summaries,status,text,100.0,ok,ok or error,Using now
+Our saved rows,incident_summaries,error_msg,text,0.0,,Error message; blank when the request worked,Using now
+Our saved rows,incident_summaries,observed_at,date,100.0,2026-11-02 15:21:55,"Time of the run, as a database date",Using now
+Our saved rows,incident_snapshots,run_time_ist,text,100.0,2026-11-02 20:51:55,"Time of the run, India time",Using now
+Our saved rows,incident_snapshots,weekday,text,100.0,Monday,Day of the week,Using now
+Our saved rows,incident_snapshots,is_weekend,true/false,100.0,False,Saturday or Sunday,Using now
+Our saved rows,incident_snapshots,is_holiday,true/false,100.0,False,Holiday label at collection time; recheck against the final list,Might use
+Our saved rows,incident_snapshots,holiday_name,text,16.0,Diwali; Kali Puja,Holiday name at collection time,Might use
+Our saved rows,incident_snapshots,rain_mm,number,93.3,0.0,Rain from Open-Meteo,Using now
+Our saved rows,incident_snapshots,temp_c,number,93.3,27.3,Temperature from Open-Meteo,Using now
+Our saved rows,incident_snapshots,weather,text,93.3,Overcast,Weather description from Open-Meteo,Using now
+Our saved rows,incident_snapshots,incident_id,text,100.0,TTI-6f0c0236-0df8-47f7-88da-3ff9541c63b0-TTR7964083079600700,Incident ID,Using now
+Our saved rows,incident_snapshots,type,text,100.0,Road closed,Incident type,Using now
+Our saved rows,incident_snapshots,severity,text,100.0,Undefined,Severity of the delay,Using now
+Our saved rows,incident_snapshots,description,text,100.0,Closed,Short description,Using now
+Our saved rows,incident_snapshots,from,text,100.0,Selimpur Road,Where it starts,Using now
+Our saved rows,incident_snapshots,to,text,100.0,Dhakuria,Where it ends,Using now
+Our saved rows,incident_snapshots,length_m,number,100.0,43,Length in metres,Using now
+Our saved rows,incident_snapshots,delay_s,number,12.2,177,Delay in seconds,Using now
+Our saved rows,incident_snapshots,roads,text,1.4,SH1,Road numbers,Using now
+Our saved rows,incident_snapshots,start_time,text,100.0,2026-11-02T12:48:15Z,When it started,Using now
+Our saved rows,incident_snapshots,end_time,text,12.2,2026-11-02T15:40:45Z,When it is expected to end,Using now
+Our saved rows,incident_snapshots,probability,text,100.0,probable,How likely it is,Using now
+Our saved rows,incident_snapshots,last_report,always blank,0.0,,When it was last reported; empty in our data so far,Not needed
+Our saved rows,incident_snapshots,lat,number,100.0,22.50524,Latitude of its midpoint,Using now
+Our saved rows,incident_snapshots,lon,number,100.0,88.37115,Longitude of its midpoint,Using now
+Our saved rows,incident_snapshots,observed_at,date,100.0,2026-11-02 15:21:55,"Time of the run, as a database date",Using now
